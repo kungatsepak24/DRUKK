@@ -33,8 +33,7 @@ function open(): Handle {
   if (url) {
     const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 10) });
     const db = drizzlePg(pool, { schema });
-    const ready = migratePg(db, { migrationsFolder }).then(() => seedCatalogue(db as unknown as DB));
-    return { db: db as unknown as DB, ready, kind: "postgres" };
+    return { db: db as unknown as DB, ready: prepare(migrationsFolder), kind: "postgres" };
   }
   const dir = join(process.cwd(), ".data", "pglite");
   mkdirSync(dir, { recursive: true });
@@ -42,6 +41,27 @@ function open(): Handle {
   const db = drizzlePglite(client, { schema });
   const ready = migratePglite(db, { migrationsFolder }).then(() => seedCatalogue(db as unknown as DB));
   return { db: db as unknown as DB, ready, kind: "embedded" };
+}
+
+/**
+ * Migrate and seed a server database once, safely: over a direct connection (DATABASE_URL_UNPOOLED
+ * when the host gives one — a connection pooler cannot hold a session lock), under an advisory
+ * lock, so when several fresh server instances start at once only one does the work and the
+ * others wait for it, then find nothing left to do.
+ */
+async function prepare(migrationsFolder: string) {
+  const direct = new Pool({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL, max: 1 });
+  const client = await direct.connect();
+  try {
+    await client.query("select pg_advisory_lock(7310421)");
+    const db = drizzlePg(client, { schema });
+    await migratePg(db, { migrationsFolder });
+    await seedCatalogue(db as unknown as DB);
+  } finally {
+    await client.query("select pg_advisory_unlock(7310421)").catch(() => {});
+    client.release();
+    await direct.end();
+  }
 }
 
 function handle(): Handle {
