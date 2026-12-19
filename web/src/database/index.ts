@@ -1,6 +1,6 @@
 import "server-only";
 import { join } from "node:path";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
@@ -10,6 +10,7 @@ import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 import { seedCatalogue } from "./seed";
+import { PRODUCTS } from "@/shared/catalog";
 
 /**
  * One PostgreSQL database for the whole site.
@@ -44,35 +45,63 @@ function open(): Handle {
 }
 
 /**
- * Migrate and seed a server database once, safely: over a direct connection (DATABASE_URL_UNPOOLED
- * when the host gives one — a connection pooler cannot hold a session lock), under an advisory
- * lock, so when several fresh server instances start at once only one does the work and the
- * others wait for it, then find nothing left to do.
+ * Make a server database ready: migrated and seeded.
+ *
+ * Almost always there is nothing to do, and that is checked without any lock: every migration is
+ * recorded and every catalogue piece has a row. Only when there is work (a new database, or a
+ * deploy with a new migration or piece) does one instance take an advisory lock and do it, over a
+ * direct connection (DATABASE_URL_UNPOOLED — a pooler cannot hold a session lock).
+ *
+ * Serverless instances can be frozen mid-request and keep their connection open, so a lock may be
+ * left held by a connection that is doing nothing. After a short wait, a holder that has sat idle
+ * is closed and the lock taken over; a holder that is actually working is waited for.
  */
+const SETUP_LOCK = 7310421;
 async function prepare(migrationsFolder: string) {
   const t0 = Date.now();
   const step = (what: string) => console.log(`[db] ${what} (${Date.now() - t0} ms)`);
   const direct = new Pool({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL, max: 1, connectionTimeoutMillis: 15_000 });
-  step("connecting");
   const client = await direct.connect();
-  try {
-    // wait at most a minute for another instance that is preparing at the same moment
-    await client.query("set lock_timeout = '60s'");
-    step("connected; taking the setup lock");
-    let locked = false;
-    for (let i = 0; i < 60 && !locked; i++) {
-      locked = (await client.query<{ ok: boolean }>("select pg_try_advisory_lock(7310421) as ok")).rows[0].ok;
-      if (!locked) await new Promise((r) => setTimeout(r, 1000));
+  const wanted = (JSON.parse(readFileSync(join(migrationsFolder, "meta", "_journal.json"), "utf8")) as { entries: unknown[] }).entries.length;
+  const upToDate = async () => {
+    try {
+      const m = await client.query<{ n: number }>("select count(*)::int as n from drizzle.__drizzle_migrations");
+      if (m.rows[0].n < wanted) return false;
+      const p = await client.query<{ n: number }>("select count(*)::int as n from product where slug = any($1)", [PRODUCTS.map((x) => x.slug)]);
+      return p.rows[0].n >= PRODUCTS.length;
+    } catch {
+      return false; // no tables yet
     }
-    if (!locked) throw new Error("another instance has held the setup lock for over a minute");
-    step("locked; migrating");
+  };
+  let locked = false;
+  try {
+    if (await upToDate()) return step("ready, nothing to do");
+    step("work to do; taking the setup lock");
+    for (let i = 0; i < 90 && !locked; i++) {
+      locked = (await client.query<{ ok: boolean }>("select pg_try_advisory_lock($1) as ok", [SETUP_LOCK])).rows[0].ok;
+      if (locked) break;
+      if (i >= 10) {
+        // a holder idle for over 30 s is a frozen instance: close it (a working holder is "active" or mid-transaction)
+        const k = await client.query(
+          `select pg_terminate_backend(a.pid) from pg_locks l join pg_stat_activity a on a.pid = l.pid
+           where l.locktype = 'advisory' and l.objid = $1 and l.granted and a.pid <> pg_backend_pid()
+             and a.state = 'idle' and a.state_change < now() - interval '30 seconds'`,
+          [SETUP_LOCK],
+        );
+        if (k.rowCount) step(`closed ${k.rowCount} stale holder(s) of the setup lock`);
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (!locked) throw new Error("the database setup lock stayed busy for 90 s");
+    if (await upToDate()) return step("ready (another instance did the work)");
+    step("migrating");
     const db = drizzlePg(client, { schema });
     await migratePg(db, { migrationsFolder });
-    step("migrated; seeding the catalogue");
+    step("seeding the catalogue");
     await seedCatalogue(db as unknown as DB);
     step("ready");
   } finally {
-    await client.query("select pg_advisory_unlock_all()").catch(() => {});
+    if (locked) await client.query("select pg_advisory_unlock($1)", [SETUP_LOCK]).catch(() => {});
     client.release();
     await direct.end();
   }
