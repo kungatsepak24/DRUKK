@@ -1,0 +1,83 @@
+import "server-only";
+import { join } from "node:path";
+import { mkdirSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { Pool } from "pg";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
+import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
+import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
+import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import * as schema from "./schema";
+import { seedCatalogue } from "./seed";
+
+/**
+ * One PostgreSQL database for the whole site.
+ *
+ *  - With DATABASE_URL set (a Postgres server: Docker locally, or Neon / Supabase / RDS in
+ *    production) it connects with a pooled client.
+ *  - Without it, it runs PostgreSQL embedded in the site itself (PGlite), keeping its files
+ *    in web/.data/pglite — nothing to install, same SQL, same schema.
+ *
+ * On first use in a process it applies any pending migrations (src/database/migrations) and makes sure
+ * every catalogue piece has a row, so `npm run dev` always meets an up-to-date database.
+ */
+export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
+
+type Handle = { db: DB; ready: Promise<void>; kind: "postgres" | "embedded" };
+const g = globalThis as unknown as { __drukDb?: Handle };
+
+function open(): Handle {
+  const migrationsFolder = join(process.cwd(), "src", "database", "migrations");
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 10) });
+    const db = drizzlePg(pool, { schema });
+    const ready = migratePg(db, { migrationsFolder }).then(() => seedCatalogue(db as unknown as DB));
+    return { db: db as unknown as DB, ready, kind: "postgres" };
+  }
+  const dir = join(process.cwd(), ".data", "pglite");
+  mkdirSync(dir, { recursive: true });
+  const client = new PGlite(dir);
+  const db = drizzlePglite(client, { schema });
+  const ready = migratePglite(db, { migrationsFolder }).then(() => seedCatalogue(db as unknown as DB));
+  return { db: db as unknown as DB, ready, kind: "embedded" };
+}
+
+function handle(): Handle {
+  if (!g.__drukDb) {
+    const h = open();
+    // a failed start is reported once, then retried on the next request
+    h.ready.catch((e) => {
+      console.error("[db] could not start the database:", e);
+      if (g.__drukDb === h) g.__drukDb = undefined;
+    });
+    g.__drukDb = h;
+  }
+  return g.__drukDb;
+}
+
+/** The database, once it is migrated and seeded. Use this everywhere on the server. */
+export async function getDb(): Promise<DB> {
+  const h = handle();
+  await h.ready;
+  return h.db;
+}
+
+/**
+ * The database for libraries that need an object up front (the sign-in system). Nothing is
+ * opened until the first real query — so merely loading the module (a build, a type check)
+ * never starts PostgreSQL, and two processes never open the embedded files at once.
+ */
+export const lazyDb = (): DB =>
+  new Proxy({} as DB, {
+    get(_t, prop) {
+      const db = handle().db as unknown as Record<PropertyKey, unknown>;
+      const v = db[prop];
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(db) : v;
+    },
+    has: (_t, prop) => prop in (handle().db as object),
+  });
+export const dbReady = () => handle().ready;
+export const dbKind = () => handle().kind;
+export { schema };

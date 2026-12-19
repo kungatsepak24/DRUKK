@@ -1,0 +1,19 @@
+# Optional: a full PostgreSQL server for local work.
+#   docker compose up -d
+#   then put this line in web/.env.local and restart `npm run dev`:
+#   DATABASE_URL=postgres://druk:druk@localhost:5432/druk
+# Without it the site runs PostgreSQL embedded (web/.data/pglite) — no setup needed.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: druk
+      POSTGRES_PASSWORD: druk
+      POSTGRES_DB: druk
+    ports:
+      - "5432:5432"
+    volumes:
+      - druk-pg:/var/lib/postgresql/data
+volumes:
+  druk-pg:

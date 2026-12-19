@@ -1,0 +1,28 @@
+# ── DRUK ─────────────────────────────────────────────
+
+# secrets: settings, passwords, staff numbers — never commit
+.env*
+!.env.example
+*.pem
+
+# customer data: the local database and uploaded product photos
+web/.data/
+
+# dependencies and builds (re-made by npm install / npm run build)
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# raw generated media before processing (large; the processed copies are in web/public/media)
+web/media-raw/
+
+# editor, tools and system files
+.claude/
+.vercel/
+.DS_Store
+Thumbs.db
+npm-debug.log*

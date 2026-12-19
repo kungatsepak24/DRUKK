@@ -1,0 +1,108 @@
+{
+  "S11": {
+    "kind": "image",
+    "src": "/media/druk/campaign/story-wordmark.webp?v=umemdv",
+    "w": 1400,
+    "h": 1050
+  },
+  "V1": {
+    "kind": "video",
+    "src": "/media/druk/campaign/edit-winter.mp4?v=umemdv",
+    "poster": "/media/druk/campaign/edit-winter.jpg?v=umemdv",
+    "w": 1080,
+    "h": 1920,
+    "duration": 16
+  },
+  "V2": {
+    "kind": "video",
+    "src": "/media/druk/campaign/edit-summer.mp4?v=umemdv",
+    "poster": "/media/druk/campaign/edit-summer.jpg?v=umemdv",
+    "w": 1080,
+    "h": 1920,
+    "duration": 16
+  },
+  "K0": {
+    "kind": "video",
+    "src": "/media/druk/campaign/collections-resting.mp4?v=umemdv",
+    "poster": "/media/druk/campaign/collections-resting.jpg?v=umemdv",
+    "w": 1920,
+    "h": 1080,
+    "duration": 12
+  },
+  "K1": {
+    "kind": "video",
+    "src": "/media/druk/campaign/hero-winter.mp4?v=umemdv",
+    "poster": "/media/druk/campaign/hero-winter.jpg?v=umemdv",
+    "w": 1920,
+    "h": 1080,
+    "duration": 16
+  },
+  "K2": {
+    "kind": "video",
+    "src": "/media/druk/campaign/hero-summer.mp4?v=umemdv",
+    "poster": "/media/druk/campaign/hero-summer.jpg?v=umemdv",
+    "w": 1920,
+    "h": 1080,
+    "duration": 16
+  },
+  "M1": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-1.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M2": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-2.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M3": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-3.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M4": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-4.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M5": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-5.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M6": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-6.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M7": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-7.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M8": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-8.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M9": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-9.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  },
+  "M10": {
+    "kind": "image",
+    "src": "/media/druk/campaign/strip-10.webp?v=umemdv",
+    "w": 900,
+    "h": 1200
+  }
+}

@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* ───────────────────────── DRUK ─────────────────────────
+   Black for the cinematic chapters, bone for the pages where pieces are chosen.
+   Gold appears only as the brand's own accent (the intro film's colour).
+   The token names (noir, ivory, gold…) are kept from the first build so every component
+   follows these values; their meanings are written beside each one. */
+@theme {
+  --color-noir: #0e0e0c; /* ink — the black */
+  --color-noir-2: #161512;
+  --color-emerald: #1c1b18; /* raised ink (was emerald) */
+  --color-emerald-deep: #0b0b0a; /* deep ink (menus, curtains) */
+  --color-gold: #cbb994; /* barley — fine rules, small accents */
+  --color-gold-light: #ebe6dc; /* light bone — accent text and buttons on black */
+  --color-gold-deep: #8c877d; /* stone */
+  --color-ivory: #ede8de; /* bone — text on black */
+  --color-pearl: #f5f2ec; /* bone, lighter — light pages */
+  --color-mist: #e4dfd5;
+  --color-ink: #0e0e0c;
+  --color-maroon: #5e1f24; /* winter accent */
+  --color-ruby: #8c2a2e;
+  --color-stone: #8c877d;
+  --color-brand-gold: #c9a45c; /* the intro's gold — brand moments only */
+  --color-turquoise: #2f7f7a;
+  --color-ochre: #c9822b; /* summer accent */
+
+  /* Latin first; Tibetan falls through to Noto Serif Tibetan wherever it appears */
+  --font-royal: var(--font-archivo), var(--font-tibetan), system-ui, sans-serif;
+  --font-serif: var(--font-inter), var(--font-tibetan), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-tibetan), system-ui, sans-serif;
+  --font-editorial: var(--font-instrument), var(--font-tibetan), Georgia, serif;
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-royal: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+/* form controls on the light pages are drawn light */
+[data-tone="light"] { color-scheme: light; }
+
+html {
+  background: var(--color-noir);
+}
+
+body {
+  background: var(--color-noir);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+ * Tibetan carries marks above and below the letters: it needs room between lines and no wide
+ * letter-spacing (which pulls the marks away from their letters). Used once Tibetan joins.
+ */
+html[data-lang="bo"] {
+  & body { line-height: 1.7; }
+  & [class*="tracking-"] { letter-spacing: 0.01em; }
+  & :is(h1, h2, h3, h4) { line-height: 1.35; }
+}
+
+/*
+ * Display type: Archivo at its widest, heavy and upright. The first build set its headlines in
+ * an italic serif; DRUK never slants them, whatever a component's own classes say.
+ */
+.font-royal {
+  font-family: var(--font-royal);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-style: normal !important;
+  letter-spacing: -0.005em;
+}
+.font-serif { font-family: var(--font-serif); }
+/* the editorial voice — story quotes and pull lines */
+.font-editorial { font-family: var(--font-editorial); }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* while the opening is up, the page itself does not move */
+html.dr-locked, html.dr-locked body { overflow: hidden; }
+html.dr-skip-opening .dr-opening { display: none; }
+
+::selection { background: var(--color-ivory); color: var(--color-noir); }
+
+/* the brand's gold, for the one line of a headline that should carry it */
+.text-gold-foil { color: var(--color-brand-gold); }
+
+/*
+ * Rooms: each collection's section is flat black with a soft light from above — a slightly
+ * warmer or cooler black per collection, never a pattern.
+ */
+.dr-room {
+  background-color: var(--room-a);
+  background-image: radial-gradient(ellipse 70% 720px at 50% 0%, var(--room-b), transparent 75%);
+  background-repeat: no-repeat;
+  color: var(--color-ivory);
+}
+.dr-room-emerald { --room-a: #0e0e0c; --room-b: #1d1c19; }
+.dr-room-maroon { --room-a: #110c0c; --room-b: #2a1618; }
+.dr-room-indigo { --room-a: #0c0d0f; --room-b: #1b1e23; }
+.dr-room-umber { --room-a: #0e0e0c; --room-b: #1a1815; }
+
+/* light pages: plain bone */
+.dr-paper {
+  background-color: var(--color-ivory);
+  background-image: radial-gradient(ellipse 70% 700px at 50% 0%, var(--color-pearl), transparent 75%);
+  background-repeat: no-repeat;
+}
+
+/* a fill for masked artwork: the brand's gold, flat */
+.dr-foil-fill { background: var(--color-brand-gold); }
+
+/* an underline that draws itself */
+.dr-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.6s var(--ease-silk);
+  padding-bottom: 2px;
+}
+.dr-link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+.dr-link-in {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  transition: background-size 0.6s var(--ease-silk);
+  padding-bottom: 2px;
+}
+.dr-link-in:hover, .group:hover .dr-link-in { background-size: 100% 1px; }
+
+/* the outline button: square-cut, spaced capitals; a second frame steps out on hover */
+.dr-oval {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1em 2.4em;
+  border-radius: 0;
+  border: 1px solid currentColor;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.4s var(--ease-silk), background-color 0.4s var(--ease-silk), transform 0.4s var(--ease-silk);
+}
+.dr-oval::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid currentColor;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.5s var(--ease-silk), transform 0.5s var(--ease-silk);
+}
+.dr-oval:hover::after { opacity: 0.3; transform: scale(1); }
+
+/* film grain */
+.dr-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.9'/></svg>");
+}
+
+/* placeholder sheen */
+.dr-sheen {
+  background: linear-gradient(115deg, transparent 35%, rgba(237, 232, 222, 0.05) 50%, transparent 65%);
+  background-size: 260% 100%;
+  animation: dr-sheen 6s ease-in-out infinite;
+}
+@keyframes dr-sheen { 0% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+
+@keyframes dr-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(2deg); }
+}
+@keyframes dr-spin { to { transform: rotate(360deg); } }
+@keyframes dr-bars { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes dr-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dr-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dr-hint { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(8px); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/*
+ * The gold DRUK mark: the intro film ends on it full screen, then the same frame glides back and
+ * up into the hero (a shared-element move), so the film and the site are one continuous shot.
+ * .dr-brand is the frame; .dr-brand-fit is where it rests in the hero. Both share these numbers.
+ */
+@property --fit-r { syntax: "<percentage>"; inherits: false; initial-value: 75%; }
+@property --fit-s { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+.dr-brand {
+  transform-origin: 50% 0%;
+  -webkit-mask-image: radial-gradient(ellipse var(--fit-r) var(--fit-r) at 50% 48%, #000 var(--fit-s), transparent 100%);
+  mask-image: radial-gradient(ellipse var(--fit-r) var(--fit-r) at 50% 48%, #000 var(--fit-s), transparent 100%);
+}
+.dr-brand-fit { --fit-r: 50%; --fit-s: 62%; transform: translateY(-4%) scale(0.8); }
+@media (max-aspect-ratio: 4/5) {
+  .dr-brand-fit { transform: translateY(-6%) scale(0.9); }
+}
+.dr-brand-move { transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), --fit-r 1.5s cubic-bezier(0.16, 1, 0.3, 1), --fit-s 1.5s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) { .dr-brand-move { transition: none; } }

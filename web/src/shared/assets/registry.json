@@ -1,0 +1,282 @@
+{
+  "L1": {
+    "file": "L1-logo-master",
+    "kind": "logo",
+    "ratio": "1/1",
+    "label": "Master logo"
+  },
+  "L2": {
+    "file": "L2-crest",
+    "kind": "logo",
+    "ratio": "1/1",
+    "label": "Crest"
+  },
+  "L3": {
+    "file": "L3-logo-ivory",
+    "kind": "image",
+    "ratio": "1/1",
+    "label": "Logo on ivory"
+  },
+  "O1": {
+    "file": "O1-silk-plain",
+    "kind": "image",
+    "ratio": "16/9",
+    "label": "Plain emerald silk"
+  },
+  "O2": {
+    "file": "O2-silk-embroidered",
+    "kind": "image",
+    "ratio": "16/9",
+    "label": "Silk with embroidered crest"
+  },
+  "O3": {
+    "file": "O3-embroidery",
+    "kind": "video",
+    "ratio": "16/9",
+    "label": "The crest stitches itself"
+  },
+  "O4": {
+    "file": "O4-silk-loop",
+    "kind": "video",
+    "ratio": "16/9",
+    "label": "Embroidered silk breathing"
+  },
+  "S11": {
+    "file": "S11-today-corridor",
+    "kind": "image",
+    "ratio": "4/3",
+    "label": "DRUK"
+  },
+  "C1": {
+    "file": "C1-silk-moth",
+    "kind": "cutout",
+    "ratio": "1/1",
+    "label": "Cut-out: silk moth"
+  },
+  "C2": {
+    "file": "C2-peacock",
+    "kind": "cutout",
+    "ratio": "1/1",
+    "label": "Cut-out: peacock"
+  },
+  "C3": {
+    "file": "C3-parrot",
+    "kind": "cutout",
+    "ratio": "1/1",
+    "label": "Cut-out: parrot"
+  },
+  "V1": {
+    "file": "V1-silk-edit",
+    "kind": "video",
+    "ratio": "9/16",
+    "label": "Winter edit film"
+  },
+  "V2": {
+    "file": "V2-lehenga-edit",
+    "kind": "video",
+    "ratio": "9/16",
+    "label": "Summer edit film"
+  },
+  "P1": {
+    "file": "P1-rajmahal-emerald",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Rajmahal Emerald"
+  },
+  "P2": {
+    "file": "P2-durbar-ruby",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Durbar Ruby"
+  },
+  "P3": {
+    "file": "P3-maharani-gold",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Maharani Gold"
+  },
+  "P4": {
+    "file": "P4-royal-neelam",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Royal Neelam"
+  },
+  "P5": {
+    "file": "P5-rani-pink-durbar",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Rani Pink Durbar"
+  },
+  "P6": {
+    "file": "P6-ivory-palace",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Ivory Palace"
+  },
+  "P7": {
+    "file": "P7-sheesh-mahal-maroon",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Sheesh Mahal Maroon"
+  },
+  "P8": {
+    "file": "P8-gulabi-bagh-blush",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Gulabi Bagh Blush"
+  },
+  "P9": {
+    "file": "P9-jharokha-emerald",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Jharokha Emerald"
+  },
+  "P10": {
+    "file": "P10-kesar-darwaza",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Kesar Darwaza"
+  },
+  "P11": {
+    "file": "P11-chandni-ivory",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Chandni Ivory"
+  },
+  "P12": {
+    "file": "P12-raat-rani-navy",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Raat Rani Navy"
+  },
+  "P13": {
+    "file": "P13-morning-mangalagiri",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Morning Mangalagiri"
+  },
+  "P14": {
+    "file": "P14-indigo-kattam",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Indigo Kattam"
+  },
+  "P15": {
+    "file": "P15-kesari-cotton",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Kesari Cotton"
+  },
+  "P16": {
+    "file": "P16-pista-chanderi",
+    "kind": "image",
+    "ratio": "4/5",
+    "trim": "product",
+    "label": "Pista Chanderi"
+  },
+  "K0": {
+    "file": "K0-resting",
+    "kind": "video",
+    "ratio": "16/9",
+    "label": "Storm clouds"
+  },
+  "K1": {
+    "file": "K1-silk",
+    "kind": "video",
+    "ratio": "16/9",
+    "label": "Winter film"
+  },
+  "K2": {
+    "file": "K2-daily-wear",
+    "kind": "video",
+    "ratio": "16/9",
+    "label": "Summer film"
+  },
+  "K3": {
+    "file": "K3-lehenga",
+    "kind": "video",
+    "ratio": "16/9",
+    "label": "Lehengas film"
+  },
+  "M1": {
+    "file": "M1-balcony-sunrise",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Essential Hoodie \u2014 Black"
+  },
+  "M2": {
+    "file": "M2-friends-staircase",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Red Sun Peaks Tee \u2014 White"
+  },
+  "M3": {
+    "file": "M3-silks-chaise",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Varsity Jacket \u2014 Black/Bone"
+  },
+  "M4": {
+    "file": "M4-mirror-twirl",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Sherpa Fleece \u2014 Bone"
+  },
+  "M5": {
+    "file": "M5-mother-daughter",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Mountain Camp Shirt \u2014 Black"
+  },
+  "M6": {
+    "file": "M6-morning-tea",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Stripe Knit \u2014 Bone/Maroon"
+  },
+  "M7": {
+    "file": "M7-bride-fort-arch",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Thunder Dragon Tee \u2014 Black"
+  },
+  "M8": {
+    "file": "M8-hands-border",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Puffer Jacket \u2014 Olive"
+  },
+  "M9": {
+    "file": "M9-garden-courtyard",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Triptych Tee \u2014 Bone"
+  },
+  "M10": {
+    "file": "M10-corridor-walk",
+    "kind": "image",
+    "ratio": "3/4",
+    "label": "Cap \u2014 Black"
+  },
+  "A1": {
+    "file": "A1-music-royal",
+    "kind": "audio",
+    "ratio": "1/1",
+    "label": "Royal ambient music"
+  }
+}
