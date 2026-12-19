@@ -31,7 +31,7 @@ function open(): Handle {
   const migrationsFolder = join(process.cwd(), "src", "database", "migrations");
   const url = process.env.DATABASE_URL;
   if (url) {
-    const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 10) });
+    const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 10), connectionTimeoutMillis: 15_000 });
     const db = drizzlePg(pool, { schema });
     return { db: db as unknown as DB, ready: prepare(migrationsFolder), kind: "postgres" };
   }
@@ -50,15 +50,29 @@ function open(): Handle {
  * others wait for it, then find nothing left to do.
  */
 async function prepare(migrationsFolder: string) {
-  const direct = new Pool({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL, max: 1 });
+  const t0 = Date.now();
+  const step = (what: string) => console.log(`[db] ${what} (${Date.now() - t0} ms)`);
+  const direct = new Pool({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL, max: 1, connectionTimeoutMillis: 15_000 });
+  step("connecting");
   const client = await direct.connect();
   try {
-    await client.query("select pg_advisory_lock(7310421)");
+    // wait at most a minute for another instance that is preparing at the same moment
+    await client.query("set lock_timeout = '60s'");
+    step("connected; taking the setup lock");
+    let locked = false;
+    for (let i = 0; i < 60 && !locked; i++) {
+      locked = (await client.query<{ ok: boolean }>("select pg_try_advisory_lock(7310421) as ok")).rows[0].ok;
+      if (!locked) await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (!locked) throw new Error("another instance has held the setup lock for over a minute");
+    step("locked; migrating");
     const db = drizzlePg(client, { schema });
     await migratePg(db, { migrationsFolder });
+    step("migrated; seeding the catalogue");
     await seedCatalogue(db as unknown as DB);
+    step("ready");
   } finally {
-    await client.query("select pg_advisory_unlock(7310421)").catch(() => {});
+    await client.query("select pg_advisory_unlock_all()").catch(() => {});
     client.release();
     await direct.end();
   }
